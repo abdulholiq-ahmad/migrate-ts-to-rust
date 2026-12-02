@@ -21,7 +21,7 @@ migrating when the code is I/O-bound or nobody has measured a problem.
 | 5. Benchmark | `ts_baseline` → `rust_port` → `rust_optimized` → optional PGO; speed, memory, p99, binary size |
 | 6. Roll out | Feature flag, optional addon load with TS fallback, shadow-mode comparison, promote, retire |
 
-Every number in the final Markdown report comes from a recorded measurement (`scripts/telemetry.py`).
+Every number in the final Markdown report comes from a recorded measurement (`scripts/telemetry.mjs`).
 
 ## Install
 
@@ -42,7 +42,7 @@ mkdir -p .claude/skills && cp -R skills/migrate-to-rust .claude/skills/
 ```
 
 or just ask: "port `src/score.ts` to Rust using napi-rs and prove it behaves the same".
-Requires `python3` (telemetry script, standard library only) and, for the Rust stages, a Rust toolchain
+Requires Node >= 18.3 (the telemetry script has no dependencies) and, for the Rust stages, a Rust toolchain
 (`cargo`, `clippy`, `rustfmt`), plus `@napi-rs/cli` if you choose the napi-rs route.
 
 ## Contents
@@ -54,7 +54,7 @@ skills/migrate-to-rust/
     migration-guide.md             # strategies, blueprint spec, parity harness, benchmarks, PGO, telemetry recipes
     js-to-rust-mapping.md          # types, async, errors, strings/numbers, JS quirks, npm → crate map
     repo-integration.md            # crate placement, build/CI/containers, flags, shadow mode, PR hygiene
-  scripts/telemetry.py             # ledger + Markdown report (stdlib only)
+  scripts/telemetry.mjs            # ledger + Markdown report (Node, no dependencies)
 ```
 
 ## The JavaScript pitfalls it makes you confront

@@ -60,9 +60,9 @@ Copy this into your reply and tick it off as you go. Command recipes and specs a
 2. **Initialise telemetry** (the ledger is how the final report stays honest):
 
    ```bash
-   python3 "{skill_dir}/scripts/telemetry.py" init --telemetry "{workspace}/migration_telemetry.json" --project-name "{name}" --source-lang ts
-   python3 "{skill_dir}/scripts/telemetry.py" start-bucket --telemetry "{workspace}/migration_telemetry.json" --bucket discovery
-   python3 "{skill_dir}/scripts/telemetry.py" scan-codebase --telemetry "{workspace}/migration_telemetry.json" --phase before --dir "{ts_src_dir}"
+   node "{skill_dir}/scripts/telemetry.mjs" init --telemetry "{workspace}/migration_telemetry.json" --project-name "{name}" --source-lang ts
+   node "{skill_dir}/scripts/telemetry.mjs" start-bucket --telemetry "{workspace}/migration_telemetry.json" --bucket discovery
+   node "{skill_dir}/scripts/telemetry.mjs" scan-codebase --telemetry "{workspace}/migration_telemetry.json" --phase before --dir "{ts_src_dir}"
    ```
 
 3. **Profile the original.** CPU-bound? Run `node --cpu-prof` (or your continuous profiler) and
@@ -70,7 +70,7 @@ Copy this into your reply and tick it off as you go. Command recipes and specs a
    benchmark of the real workload (not a micro-benchmark that the JIT inlines away) and log it:
 
    ```bash
-   python3 "{skill_dir}/scripts/telemetry.py" log-benchmark --telemetry "{workspace}/migration_telemetry.json" --stage ts_baseline --label "1. TypeScript baseline" --wall-time-ms {ms} --peak-rss-mb {mb} --ops-per-sec {ops}
+   node "{skill_dir}/scripts/telemetry.mjs" log-benchmark --telemetry "{workspace}/migration_telemetry.json" --stage ts_baseline --label "1. TypeScript baseline" --wall-time-ms {ms} --peak-rss-mb {mb} --ops-per-sec {ops}
    ```
 
 4. **Choose the integration strategy** (details and trade-offs in the guide, section 2):
@@ -97,7 +97,7 @@ Start the `blueprint` bucket. Read the code twice: once for what it is meant to 
 actually does. **Log every quirk the port must reproduce or consciously fix** as an opportunity:
 
 ```bash
-python3 "{skill_dir}/scripts/telemetry.py" log-opportunity --telemetry "{workspace}/migration_telemetry.json" --category quirk --title "..." --file "src/x.ts:42" --description "..."
+node "{skill_dir}/scripts/telemetry.mjs" log-opportunity --telemetry "{workspace}/migration_telemetry.json" --category quirk --title "..." --file "src/x.ts:42" --description "..."
 ```
 
 Categories: `latent_bug`, `quirk`, `performance`, `safety`, `hygiene`, `architecture`. Typical JS quirks to
@@ -142,7 +142,7 @@ Start `test_heal` and `parity` buckets. Run, and log every iteration (max 5):
 
 ```bash
 cargo test --all-targets && cargo test --doc && cargo clippy --all-targets -- -D warnings
-python3 "{skill_dir}/scripts/telemetry.py" log-test-run --telemetry "{workspace}/migration_telemetry.json" --iteration 1 --total {n} --passed {p} --failed {f} --clippy-warnings {w} --failures-summary "..." --fix-applied "..."
+node "{skill_dir}/scripts/telemetry.mjs" log-test-run --telemetry "{workspace}/migration_telemetry.json" --iteration 1 --total {n} --passed {p} --failed {f} --clippy-warnings {w} --failures-summary "..." --fix-applied "..."
 ```
 
 Then the differential harness (guide, section 5): feed the **same inputs** to the TS original and the
@@ -178,8 +178,8 @@ Details: `references/repo-integration.md`, section 4.
 Finish with the report and a short executive summary:
 
 ```bash
-python3 "{skill_dir}/scripts/telemetry.py" scan-codebase --telemetry "{workspace}/migration_telemetry.json" --phase after --dir "{rust_src_dir}"
-python3 "{skill_dir}/scripts/telemetry.py" report --telemetry "{workspace}/migration_telemetry.json" --out "{output_dir}/migration_report.md"
+node "{skill_dir}/scripts/telemetry.mjs" scan-codebase --telemetry "{workspace}/migration_telemetry.json" --phase after --dir "{rust_src_dir}"
+node "{skill_dir}/scripts/telemetry.mjs" report --telemetry "{workspace}/migration_telemetry.json" --out "{output_dir}/migration_report.md"
 ```
 
 The summary states: what moved, measured before/after, accepted divergences, how it is wired and flagged,
@@ -201,5 +201,5 @@ how to roll back, and what is left.
   npm → crate map, JS quirks to reproduce.
 - [references/repo-integration.md](references/repo-integration.md): where the crate lives, napi-rs build wiring,
   CI and containers, flags, shadow mode, PR hygiene.
-- [scripts/telemetry.py](scripts/telemetry.py): stdlib-only ledger CLI (`init`, `start-bucket`, `end-bucket`,
+- [scripts/telemetry.mjs](scripts/telemetry.mjs): dependency-free (Node >= 18.3) ledger CLI (`init`, `start-bucket`, `end-bucket`,
   `scan-codebase`, `log-benchmark`, `log-test-run`, `log-parity-run`, `log-opportunity`, `report`).

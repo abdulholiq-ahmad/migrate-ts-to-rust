@@ -186,17 +186,17 @@ per platform: the build matrix cost rarely pays.
 All commands take `--telemetry "{workspace}/migration_telemetry.json"`.
 
 ```bash
-T="python3 {skill_dir}/scripts/telemetry.py"
-$T init --telemetry ... --project-name "load-scorer" --source-lang ts
-$T start-bucket --telemetry ... --bucket discovery        # starting a bucket ends the open one
-$T scan-codebase --telemetry ... --phase before --dir apps/libs/foo/src
-$T log-benchmark --telemetry ... --stage ts_baseline --label "TS baseline" --wall-time-ms 1840 --peak-rss-mb 310 --ops-per-sec 5400
-$T log-opportunity --telemetry ... --category quirk --title "Math.round of -2.5" --file src/round.ts:12 --description "JS rounds half toward +Infinity: -2.5 -> -2. Rust f64::round gives -3."
-$T log-test-run --telemetry ... --iteration 1 --total 120 --passed 111 --failed 9 --coverage-pct 84.2 --clippy-warnings 4 --failures-summary "..." --fix-applied "..."
-$T log-parity-run --telemetry ... --iteration 1 --cases-tested 10000 --cases-passed 9987 --max-abs-error 3e-12 --divergence-cause "..." --fix-applied "..."
-$T log-benchmark --telemetry ... --stage rust_optimized --label "Rust optimized" --wall-time-ms 210 --peak-rss-mb 42 --ops-per-sec 47000 --notes "rayon + SoA"
-$T scan-codebase --telemetry ... --phase after --dir apps/libs/foo/native/core/src
-$T report --telemetry ... --out migration_report.md
+t() { node "{skill_dir}/scripts/telemetry.mjs" "$@"; }
+t init --telemetry ... --project-name "load-scorer" --source-lang ts
+t start-bucket --telemetry ... --bucket discovery        # starting a bucket ends the open one
+t scan-codebase --telemetry ... --phase before --dir apps/libs/foo/src
+t log-benchmark --telemetry ... --stage ts_baseline --label "TS baseline" --wall-time-ms 1840 --peak-rss-mb 310 --ops-per-sec 5400
+t log-opportunity --telemetry ... --category quirk --title "Math.round of -2.5" --file src/round.ts:12 --description "JS rounds half toward +Infinity: -2.5 -> -2. Rust f64::round gives -3."
+t log-test-run --telemetry ... --iteration 1 --total 120 --passed 111 --failed 9 --coverage-pct 84.2 --clippy-warnings 4 --failures-summary "..." --fix-applied "..."
+t log-parity-run --telemetry ... --iteration 1 --cases-tested 10000 --cases-passed 9987 --max-abs-error 3e-12 --divergence-cause "..." --fix-applied "..."
+t log-benchmark --telemetry ... --stage rust_optimized --label "Rust optimized" --wall-time-ms 210 --peak-rss-mb 42 --ops-per-sec 47000 --notes "rayon + SoA"
+t scan-codebase --telemetry ... --phase after --dir apps/libs/foo/native/core/src
+t report --telemetry ... --out migration_report.md
 ```
 
 Valid buckets: `discovery`, `blueprint`, `rewrite`, `test_heal`, `parity`, `bench`, `rollout`.
